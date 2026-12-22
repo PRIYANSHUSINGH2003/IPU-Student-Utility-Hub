@@ -1,16 +1,43 @@
-# React + Vite
+# IPU Student Utility Hub
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+An independent, browser-based student utility website for GGSIPU students. It brings academic calculations and student guidance into one responsive interface without requiring an account.
 
-Currently, two official plugins are available:
+## Current sections
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Calculator:** CGPA / SGPA percentage conversion with selectable formula options.
+- **Target SGPA Planner:** estimate the SGPA average required in remaining semesters to reach a target CGPA.
+- **Guides:** student-focused information about result rules, grade conversion and common academic questions.
+- **About, Privacy and Disclaimer:** explains the project's scope, privacy approach and limitations.
 
-## React Compiler
+## Privacy approach
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The interface describes itself as browser-based and login-free. Calculator inputs are intended to be processed in the user's browser; users should still review the site's privacy page and verify behavior before entering sensitive information.
 
-## Expanding the Oxlint configuration
+## Stack
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- React 19
+- Vite 8
+- Tailwind CSS 4
+- Oxlint
+
+## Run locally
+
+```bash
+git clone https://github.com/PRIYANSHUSINGH2003/IPU-Student-Utility-Hub.git
+cd IPU-Student-Utility-Hub
+pnpm install
+pnpm dev
+```
+
+Open the local URL printed by Vite.
+
+## Build and lint
+
+```bash
+pnpm build
+pnpm lint
+```
+
+## Disclaimer
+
+This is an independent student utility, not an official GGSIPU service. University regulations and conversion formulas can change; confirm important academic decisions against current official university notices and regulations.
