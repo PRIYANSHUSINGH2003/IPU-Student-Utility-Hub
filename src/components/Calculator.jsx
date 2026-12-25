@@ -5,8 +5,11 @@ import {
   calculateSemesterCgpa,
   formatNumber,
   getEligibility,
+  getOrdinance11Division,
 } from '../lib/calculations.js'
 import Icon from './Icons.jsx'
+import CourseSgpaCalculator from './CourseSgpaCalculator.jsx'
+import MarksCalculator from './MarksCalculator.jsx'
 
 function Field({ label, hint, children, className = '' }) {
   return (
@@ -67,6 +70,60 @@ function FormulaComparison({ cgpa, selectedFormula }) {
       </div>
       <p>Choose the conversion required by the ordinance or official notice applicable to your programme. Ordinance 11, Section 13 gives CGPA × 10 as the general equivalence rule for programmes covered by that ordinance.</p>
     </details>
+  )
+}
+
+function DivisionSummary({ cgpa }) {
+  const classification = getOrdinance11Division(cgpa)
+  const [firstAttempt, setFirstAttempt] = useState('unknown')
+  const [academicBreak, setAcademicBreak] = useState('unknown')
+
+  if (!classification.valid) return null
+
+  const labels = {
+    'below-third-division-band': 'Below the 4.00 division band',
+    'third-division': 'Third Division band',
+    'second-division': 'Second Division band',
+    'first-division': 'First Division band',
+  }
+  const meetsExemplaryConditions =
+    classification.exemplaryPerformancePossible && firstAttempt === 'yes' && academicBreak === 'no'
+
+  return (
+    <section className="division-summary" aria-label="Ordinance 11 division estimate">
+      <div className="division-summary-main">
+        <div className="section-kicker">Ordinance 11 · Clause 13</div>
+        <strong>{labels[classification.division]}</strong>
+        <span>Based on a rounded CGPA of {formatNumber(classification.cgpa)}.</span>
+      </div>
+      {classification.exemplaryPerformancePossible && (
+        <div className="division-exemplary">
+          <strong>CGPA 10.00 — exemplary performance conditions</strong>
+          <div className="division-select-grid">
+            <label className="field">
+              <span className="field-label">Did you pass every course in the first chance?</span>
+              <select className="text-input select-input" value={firstAttempt} onChange={(event) => setFirstAttempt(event.target.value)}>
+                <option value="unknown">Not confirmed</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </label>
+            <label className="field">
+              <span className="field-label">Did you take an academic break?</span>
+              <select className="text-input select-input" value={academicBreak} onChange={(event) => setAcademicBreak(event.target.value)}>
+                <option value="unknown">Not confirmed</option>
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </label>
+          </div>
+          <p aria-live="polite">{meetsExemplaryConditions
+            ? 'Your answers match the stated exemplary-performance conditions. The University’s official record and decision remain authoritative.'
+            : 'Ordinance 11 also requires every course to be passed at the first chance and no academic break. Confirm both conditions from your official record.'}</p>
+        </div>
+      )}
+      <p className="division-caveat">This is a division-band estimate, not degree-award eligibility. Clause 13 requires the programme scheme’s minimum CGPA and successful completion conditions to be met. Separate ordinances may apply.</p>
+    </section>
   )
 }
 
@@ -192,8 +249,20 @@ export default function Calculator({ formulaId, onFormulaChange }) {
   const qualifyingCutoffs = result
     ? getEligibility(result.percentage).filter((item) => item.meets).map((item) => `${item.cutoff}%`)
     : []
+  const division = result && result.formula.id === 'ordinance11'
+    ? getOrdinance11Division(result.cgpa)
+    : null
+  const divisionLabels = {
+    'below-third-division-band': 'Below the 4.00 division band',
+    'third-division': 'Third Division band',
+    'second-division': 'Second Division band',
+    'first-division': 'First Division band',
+  }
+  const divisionText = division?.valid
+    ? `Indicative Ordinance 11 division: ${divisionLabels[division.division]}`
+    : ''
   const summary = result
-    ? `GGSIPU Equivalent Percentage: ${formatNumber(result.percentage)}% (from CGPA ${formatNumber(result.cgpa)}) | ${qualifyingCutoffs.length ? `Meets ${qualifyingCutoffs.join(', ')} criteria` : 'Below the 55% quick-check cutoff'} | ${result.formula.label}. Note: Independent student calculator; verify official records and programme-specific rules.`
+    ? `GGSIPU Equivalent Percentage: ${formatNumber(result.percentage)}% (from CGPA ${formatNumber(result.cgpa)}) | ${qualifyingCutoffs.length ? `Meets ${qualifyingCutoffs.join(', ')} criteria` : 'Below the 55% quick-check cutoff'} | ${divisionText ? `${divisionText} | ` : ''}${result.formula.label}. Note: Independent student calculator; verify official records, degree-award requirements, and programme-specific rules.`
     : ''
 
   return (
@@ -207,7 +276,7 @@ export default function Calculator({ formulaId, onFormulaChange }) {
         <div className="tool-icon"><Icon name="calculator" size={22} /></div>
       </div>
 
-      <div className="mode-switch" role="tablist" aria-label="Calculator mode">
+      <div className="mode-switch calculator-mode-switch" role="tablist" aria-label="Calculator mode">
         <button
           type="button"
           role="tab"
@@ -226,8 +295,27 @@ export default function Calculator({ formulaId, onFormulaChange }) {
         >
           <span className="mode-number">02</span> Semester-wise SGPA
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'course'}
+          className={mode === 'course' ? 'active' : ''}
+          onClick={() => changeMode('course')}
+        >
+          <span className="mode-number">03</span> Course grades
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'marks'}
+          className={mode === 'marks' ? 'active' : ''}
+          onClick={() => changeMode('marks')}
+        >
+          <span className="mode-number">04</span> Marks estimator
+        </button>
       </div>
 
+      {mode === 'course' ? <CourseSgpaCalculator /> : mode === 'marks' ? <MarksCalculator /> : (
       <form className="calculator-form" onSubmit={calculate} noValidate>
         <div className="form-section-head">
           <div>
@@ -342,7 +430,7 @@ export default function Calculator({ formulaId, onFormulaChange }) {
           <span>
             <strong>{formula.shortLabel}:</strong> {formula.description}{' '}
             {formulaId === 'ordinance11' && (
-              <a className="inline-source-link" href="https://www.ipu.ac.in/norms/Ordinance/ordinanc11020815.pdf" target="_blank" rel="noreferrer">
+              <a className="inline-source-link" href="https://ipu.ac.in/Pubinfo2024/ntchord11150124.pdf" target="_blank" rel="noreferrer">
                 Read Ordinance 11 <Icon name="external" size={12} />
               </a>
             )}
@@ -360,8 +448,9 @@ export default function Calculator({ formulaId, onFormulaChange }) {
           </button>
         </div>
       </form>
+      )}
 
-      {result && (
+      {mode !== 'course' && result && (
         <>
           {mode === 'semester' && (
             <div className="calculation-context">
@@ -374,6 +463,7 @@ export default function Calculator({ formulaId, onFormulaChange }) {
           )}
           <ResultPanel result={result} summary={summary} onCopy={copySummary} copyStatus={copyStatus} />
           <FormulaComparison cgpa={result.cgpa} selectedFormula={formulaId} />
+          {formulaId === 'ordinance11' && <DivisionSummary cgpa={result.cgpa} />}
         </>
       )}
     </section>

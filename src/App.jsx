@@ -6,38 +6,18 @@ import InfoPage from './components/InfoPage.jsx'
 import SiteHeader from './components/SiteHeader.jsx'
 import SiteFooter from './components/SiteFooter.jsx'
 import AdSlot from './components/AdSlot.jsx'
+import Resources from './components/Resources.jsx'
+import Attendance from './components/Attendance.jsx'
+import SgpaPage from './components/SgpaPage.jsx'
+import StudentSupport from './components/StudentSupport.jsx'
+import PromotionChecker from './components/PromotionChecker.jsx'
 import Icon from './components/Icons.jsx'
+import { pageMetadata, SITE_URL } from './lib/pageMetadata.js'
 import './App.css'
 
-const pageMetadata = {
-  '/': {
-    title: 'IPU Student Utility Hub | CGPA, SGPA & Percentage Calculator',
-    description: 'Calculate GGSIPU CGPA and SGPA percentages, compare conversion rules, and check common placement cutoffs with a free browser-based student utility.',
-  },
-  '/planner': {
-    title: 'Target SGPA Planner | IPU Student Utility Hub',
-    description: 'Estimate the average SGPA needed in your remaining semesters to reach a target CGPA or equivalent percentage.',
-  },
-  '/guides': {
-    title: 'GGSIPU Exam & Result Guides | IPU Student Utility Hub',
-    description: 'Read clear student guides about CGPA conversion, reappear results, grade discrepancies, and common GGSIPU student questions.',
-  },
-  '/about': {
-    title: 'About Us | IPU Student Utility Hub',
-    description: 'Learn about the independent, privacy-first academic calculator and student checklist project for GGSIPU students.',
-  },
-  '/privacy': {
-    title: 'Privacy Policy | IPU Student Utility Hub',
-    description: 'Understand how IPU Student Utility Hub processes calculator inputs locally in your browser without login or academic-data uploads.',
-  },
-  '/disclaimer': {
-    title: 'Disclaimer | IPU Student Utility Hub',
-    description: 'Read the limitations and official-rule guidance for calculations and informational checklists on IPU Student Utility Hub.',
-  },
-}
-
-function getCurrentPath() {
-  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+function getCurrentPath(initialPath) {
+  const sourcePath = initialPath ?? (typeof window !== 'undefined' ? window.location.pathname : '/')
+  const path = sourcePath.replace(/\/+$/, '') || '/'
   return pageMetadata[path] ? path : '/'
 }
 
@@ -56,8 +36,8 @@ function HomePage({ formulaId, onFormulaChange, onNavigate }) {
       <section className="home-hero">
         <div className="hero-copy">
           <div className="eyebrow"><span className="eyebrow-dot" /> YOUR ACADEMIC COMPANION</div>
-          <h1>Make your next academic move with <span>clarity.</span></h1>
-          <p className="hero-description">Calculate your CGPA, understand percentage cutoffs, and plan your next semester — all in one simple student utility.</p>
+          <h1>Calculate your GGSIPU CGPA, SGPA & <span>percentage.</span></h1>
+          <p className="hero-description">Use course-wise grade points, convert CGPA to percentage, check eligibility cutoffs, and plan your next semester — all in one student utility.</p>
           <TrustBadge />
           <div className="hero-actions">
             <a className="button button-primary" href="#calculator-tool" onClick={(event) => { event.preventDefault(); document.getElementById('calculator-tool')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>
@@ -108,16 +88,37 @@ function HomePage({ formulaId, onFormulaChange, onNavigate }) {
       <AdSlot variant="in-content" />
 
       <section className="home-feature-grid">
+        <div className="feature-card feature-sgpa">
+          <div className="feature-topline"><span className="feature-number">02</span><span className="feature-icon sgpa-feature-icon"><Icon name="calculator" size={20} /></span></div>
+          <div className="feature-card-content"><span className="section-kicker">COURSE-WISE GRADES</span><h3>Calculate SGPA from every subject.</h3><p>Use each course’s letter grade and credits to get a weighted semester SGPA.</p><a href="/sgpa-calculator" onClick={(event) => { event.preventDefault(); onNavigate('/sgpa-calculator') }}>Open SGPA calculator <Icon name="arrowRight" size={15} /></a></div>
+          <div className="feature-decoration sgpa-decoration"><strong>Σ C × GP</strong><small>Weighted grade points</small><div><i /></div></div>
+        </div>
         <div className="feature-card feature-planner">
-          <div className="feature-topline"><span className="feature-number">02</span><span className="feature-icon"><Icon name="target" size={20} /></span></div>
+          <div className="feature-topline"><span className="feature-number">03</span><span className="feature-icon"><Icon name="target" size={20} /></span></div>
           <div className="feature-card-content"><span className="section-kicker">PLAN WITH PURPOSE</span><h3>Set a target for your next semester.</h3><p>Find the average SGPA you need based on your current CGPA and the semesters you have left.</p><a href="/planner" onClick={(event) => { event.preventDefault(); onNavigate('/planner') }}>Open target planner <Icon name="arrowRight" size={15} /></a></div>
           <div className="feature-decoration planner-decoration"><span>8.00</span><small>Target CGPA</small><div><i /></div></div>
         </div>
+        <div className="feature-card feature-promotion">
+          <div className="feature-topline"><span className="feature-number">06</span><span className="feature-icon"><Icon name="graduation" size={20} /></span></div>
+          <div className="feature-card-content"><span className="section-kicker">ACADEMIC YEAR CREDITS</span><h3>Check the year-promotion credit threshold.</h3><p>Estimate whether earned credits meet the 50% threshold in Ordinance 11, clause 11.5.</p><a href="/promotion-checker" onClick={(event) => { event.preventDefault(); onNavigate('/promotion-checker') }}>Open promotion checker <Icon name="arrowRight" size={15} /></a></div>
+          <div className="feature-decoration planner-decoration"><span>50%</span><small>Credit threshold</small><div><i /></div></div>
+        </div>
         <div className="feature-card feature-guides">
-          <div className="feature-topline"><span className="feature-number">03</span><span className="feature-icon guide-feature-icon"><Icon name="bookOpen" size={20} /></span></div>
+          <div className="feature-topline"><span className="feature-number">04</span><span className="feature-icon guide-feature-icon"><Icon name="bookOpen" size={20} /></span></div>
           <div className="feature-card-content"><span className="section-kicker">READ & GET CLARITY</span><h3>Understand the rules, not just the result.</h3><p>Explore grade conversion notes, result-day checklists, and answers to common student questions.</p><a href="/guides" onClick={(event) => { event.preventDefault(); onNavigate('/guides') }}>Explore student guides <Icon name="arrowRight" size={15} /></a></div>
           <div className="feature-decoration guide-decoration"><div><span /><span /><span /><span /></div><b><Icon name="check" size={19} /></b></div>
         </div>
+        <div className="feature-card feature-attendance">
+          <div className="feature-topline"><span className="feature-number">05</span><span className="feature-icon attendance-feature-icon"><Icon name="calendar" size={20} /></span></div>
+          <div className="feature-card-content"><span className="section-kicker">STAY ON TRACK</span><h3>Plan your attendance before the next review.</h3><p>Check your current percentage and estimate how many upcoming classes you need to attend.</p><a href="/attendance" onClick={(event) => { event.preventDefault(); onNavigate('/attendance') }}>Open attendance planner <Icon name="arrowRight" size={15} /></a></div>
+          <div className="feature-decoration attendance-decoration"><strong>75%</strong><small>Example target</small><div><i /></div></div>
+        </div>
+      </section>
+
+      <section className="support-home-cta">
+        <div className="support-home-icon"><Icon name="lifeBuoy" size={22} /></div>
+        <div><div className="section-kicker">RESULT ISSUE OR ACADEMIC CONCERN?</div><h2>Know the next step, and the right official contact.</h2><p>Check the two-week rechecking reference and find GGSIPU's official grievance route.</p></div>
+        <a className="button button-primary" href="/student-support" onClick={(event) => { event.preventDefault(); onNavigate('/student-support') }}>Open student support <Icon name="arrowRight" size={15} /></a>
       </section>
 
       <section className="closing-note">
@@ -125,12 +126,25 @@ function HomePage({ formulaId, onFormulaChange, onNavigate }) {
         <div><strong>Independent student utility — not an official GGSIPU service.</strong><p>Conversion rules can vary by programme. Always verify official ordinances, notices, grade cards, and recruiter instructions before formal submissions.</p></div>
         <a href="https://www.ipu.ac.in/" target="_blank" rel="noreferrer">Official GGSIPU <Icon name="external" size={14} /></a>
       </section>
+
+      <section className="home-resources-preview">
+        <div className="section-heading-row">
+          <div><div className="section-kicker">OFFICIAL STUDENT LINKS</div><h2>Go straight to the source.</h2><p>Quick access to GGSIPU academic calendars, examination notices, datesheets, results, and official records.</p></div>
+          <a className="hero-text-link" href="/resources" onClick={(event) => { event.preventDefault(); onNavigate('/resources') }}>View all resources <Icon name="arrowRight" size={15} /></a>
+        </div>
+        <div className="home-resource-links">
+          <a href="https://www.ipu.ac.in/acadcalendar.php" target="_blank" rel="noreferrer"><span><Icon name="calendarDays" size={17} /></span><strong>Academic calendar</strong><small>2026–27 session calendar</small><Icon name="arrowUpRight" size={15} /></a>
+          <a href="https://examdept.ggsipu.ac.in/notices/" target="_blank" rel="noreferrer"><span><Icon name="bell" size={17} /></span><strong>Exam notices</strong><small>Official circulars & schedules</small><Icon name="arrowUpRight" size={15} /></a>
+          <a href="https://www.ipu.ac.in/exam_results.php" target="_blank" rel="noreferrer"><span><Icon name="fileCheck" size={17} /></span><strong>Result notices</strong><small>Semester & annual results</small><Icon name="arrowUpRight" size={15} /></a>
+          <a href="https://examdept.ggsipu.ac.in/datesheets/" target="_blank" rel="noreferrer"><span><Icon name="calendar" size={17} /></span><strong>Datesheets</strong><small>Programme-wise schedules</small><Icon name="arrowUpRight" size={15} /></a>
+        </div>
+      </section>
     </div>
   )
 }
 
-function App() {
-  const [route, setRoute] = useState(getCurrentPath)
+function App({ initialPath } = {}) {
+  const [route, setRoute] = useState(() => getCurrentPath(initialPath))
   const [formulaId, setFormulaId] = useState('ordinance11')
 
   useEffect(() => {
@@ -153,12 +167,14 @@ function App() {
     description.content = metadata.description
 
     let canonical = document.querySelector('link[rel="canonical"]')
-    if (canonical) canonical.href = `https://ipu-student-utility-hub.netlify.app${route}`
+    if (canonical) canonical.href = `${SITE_URL}${route}`
 
     let ogTitle = document.querySelector('meta[property="og:title"]')
     if (ogTitle) ogTitle.content = metadata.title
     let ogDescription = document.querySelector('meta[property="og:description"]')
     if (ogDescription) ogDescription.content = metadata.description
+    let ogUrl = document.querySelector('meta[property="og:url"]')
+    if (ogUrl) ogUrl.content = `${SITE_URL}${route}`
   }, [route])
 
   function navigate(path) {
@@ -171,18 +187,29 @@ function App() {
   let content
   if (route === '/') {
     content = <HomePage formulaId={formulaId} onFormulaChange={setFormulaId} onNavigate={navigate} />
+  } else if (route === '/sgpa-calculator') {
+    content = <SgpaPage onNavigate={navigate} />
   } else if (route === '/planner') {
     content = <Planner formulaId={formulaId} onFormulaChange={setFormulaId} />
+  } else if (route === '/attendance') {
+    content = <Attendance />
   } else if (route === '/guides') {
     content = <Guides />
+  } else if (route === '/resources') {
+    content = <Resources />
+  } else if (route === '/student-support') {
+    content = <StudentSupport />
+  } else if (route === '/promotion-checker') {
+    content = <PromotionChecker />
   } else {
     content = <InfoPage path={route} />
   }
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <SiteHeader route={route} onNavigate={navigate} />
-      <main className="main-content">{content}</main>
+      <main id="main-content" className="main-content">{content}</main>
       <SiteFooter onNavigate={navigate} />
       <div className="mobile-bottom-note"><Icon name="lock" size={13} /> Private calculations · No login</div>
     </div>

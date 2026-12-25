@@ -9,7 +9,7 @@ const pageContent = {
     sections: [
       {
         title: 'Why this hub exists',
-        body: 'IPU Student Utility Hub was created as a clean, fast, student-friendly calculation and checklist hub for students of Guru Gobind Singh Indraprastha University (GGSIPU). It brings together CGPA and SGPA calculations, percentage comparisons, semester target planning, and plain-language student guides in one place.',
+        body: 'IPU Student Utility Hub was created as a clean, fast, student-friendly calculation and checklist hub for students of Guru Gobind Singh Indraprastha University (GGSIPU). It brings together CGPA and course-wise SGPA calculations, percentage comparisons, semester target planning, plain-language student guides, and direct links to official examination resources in one place.',
       },
       {
         title: 'Independent, not an official university service',
@@ -97,7 +97,7 @@ export default function InfoPage({ path }) {
       </section>
 
       <article className="legal-card">
-        <div className="legal-updated"><Icon name="clock" size={14} /> Effective date: 9 December 2026</div>
+        <div className="legal-updated"><Icon name="clock" size={14} /> Effective date: 25 December 2026</div>
         {page.sections.map((section, index) => (
           <section className="legal-section" key={section.title}>
             <span className="legal-section-number">{String(index + 1).padStart(2, '0')}</span>
