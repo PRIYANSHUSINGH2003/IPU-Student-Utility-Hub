@@ -2,9 +2,12 @@ import { useState } from 'react'
 import Icon from './Icons.jsx'
 
 const navigation = [
-  { path: '/', label: 'CGPA / SGPA calculator', icon: 'calculator' },
+  { path: '/', label: 'CGPA calculator', icon: 'calculator' },
+  { path: '/sgpa-calculator', label: 'Course-wise SGPA', icon: 'graduation' },
   { path: '/planner', label: 'Eligibility & target planner', icon: 'target' },
+  { path: '/attendance', label: 'Attendance planner', icon: 'calendar' },
   { path: '/guides', label: 'Exam & result guides', icon: 'bookOpen' },
+  { path: '/student-support', label: 'Student support', icon: 'shieldCheck' },
 ]
 
 export default function SiteHeader({ route, onNavigate }) {
